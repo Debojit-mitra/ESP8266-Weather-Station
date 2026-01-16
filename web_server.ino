@@ -137,8 +137,6 @@ String WebServerManager::createJsonResponse(bool includeWeather, bool forceRefre
 
 void WebServerManager::addSystemInfo(JsonObject& system) {
   system["free_heap"] = ESP.getFreeHeap();
-  system["heap_fragmentation"] = ESP.getHeapFragmentation();
-  system["max_free_block"] = ESP.getMaxFreeBlockSize();
   system["cpu_freq"] = ESP.getCpuFreqMHz();
   system["uptime"] = millis() / 1000;
   system["uptime_formatted"] = formatUptime(millis() / 1000);

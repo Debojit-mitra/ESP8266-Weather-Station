@@ -1,9 +1,9 @@
-# 🌤️ ESP8266 Weather Station
+# 🌤️ ESP32 Weather Station
 
-Weather monitoring system built with ESP8266 NodeMCU, featuring multiple sensors for temperature, humidity, atmospheric pressure, and air quality monitoring with real-time web interface.
+Weather monitoring system built with ESP32 NodeMCU, featuring multiple sensors for temperature, humidity, atmospheric pressure, and air quality monitoring with real-time web interface.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/platform-ESP8266-green.svg)
+![Platform](https://img.shields.io/badge/platform-ESP32-green.svg)
 ![Arduino](https://img.shields.io/badge/Arduino-IDE-blue.svg)
 
 ## 📋 Features
@@ -19,7 +19,7 @@ Weather monitoring system built with ESP8266 NodeMCU, featuring multiple sensors
 
 ### Main Components
 
-- **ESP8266 NodeMCU** - Main microcontroller
+- **ESP32 NodeMCU** - Main microcontroller
 - **DHT11** - Temperature and humidity sensor
 - **BMP280** - Barometric pressure and temperature sensor (I²C)
 - **MQ-135** - Air quality sensor
@@ -33,10 +33,9 @@ Weather monitoring system built with ESP8266 NodeMCU, featuring multiple sensors
 ### DHT11 Sensor
 
 ```
-DHT11          NodeMCU
-VCC     →      3.3V (3V3 pin)
-GND     →      GND
-DATA    →      D5 (GPIO14)
+DHT22 VCC   → 3V3 (ESP32)
+DHT22 GND   → GND
+DHT22 DATA  → GPIO4
 
 Note: Connect 10kΩ resistor between VCC and DATA pins
 ```
@@ -44,20 +43,20 @@ Note: Connect 10kΩ resistor between VCC and DATA pins
 ### BMP280 Sensor (I²C, Address: 0x76)
 
 ```
-BMP280         NodeMCU
-VIN     →      3.3V (3V3 pin)
-GND     →      GND
-SDA     →      D2 (GPIO4)
-SCL     →      D1 (GPIO5)
+BMP280 VIN  → 3V3 (ESP32)
+BMP280 GND  → GND
+BMP280 SDA  → GPIO21
+BMP280 SCL  → GPIO22
 ```
 
 ### MQ-135 Air Quality Sensor
 
 ```
-MQ-135         NodeMCU
-VCC     →      Vin (5V)
-GND     →      GND
-A0      →      A0 (ADC0 pin)
+MQ-135 VCC   → 5V (VIN or USB 5V)
+MQ-135 GND   → GND
+MQ-135 AOUT  → GPIO34 (ADC)
+Optional (recommended):
+GPIO34 → 100kΩ → GND (prevents floating noise)
 
 Note: D0 pin is not used in this project
 ```
@@ -66,12 +65,12 @@ Note: D0 pin is not used in this project
 
 ```
 Green LED:
-Anode (+)  →   D6 (GPIO12) through 220Ω resistor
-Cathode(-) →   GND
+GPIO18 → 220Ω resistor → LED Anode (+)
+LED Cathode (–) → GND
 
 Red LED:
-Anode (+)  →   D7 (GPIO13) through 220Ω resistor
-Cathode(-) →   GND
+GPIO5 → 220Ω resistor → LED Anode (+)
+LED Cathode (–) → GND
 ```
 
 ## 📊 LED Status Indicators
@@ -90,13 +89,14 @@ The system uses two LEDs to indicate operational status:
 
 ### Prerequisites
 
-- Arduino IDE with ESP8266 board package
+- Arduino IDE with ESP32 board package (by Espressif Systems)
 - Required libraries (install via Library Manager):
   ```
-  ESP8266WiFi
-  ESP8266WebServer
+  WiFi               (built-in with ESP32 core)
+  WebServer          (built-in with ESP32 core)
+  HTTPClient         (built-in with ESP32 core)
   Adafruit_BMP280
-  DHT sensor library
+  DHT sensor library (by Adafruit)
   ArduinoJson
   ```
 
@@ -141,7 +141,7 @@ The system uses two LEDs to indicate operational status:
    #define WEATHER_API_INTERVAL 300  // Seconds between API calls (300 = 5 minutes)
 
    // MQ135 Calibration (REQUIRED for accurate readings)
-   #define MQ135_CLEAN_AIR_VALUE 200  // Update with your sensor's baseline
+   #define MQ135_CLEAN_AIR_VALUE 900 // Update with your sensor's baseline
    ```
 
 4. **Weather API Setup (Optional)**: To enable weather data features, sign up for a free API key at [WeatherAPI.com](https://www.weatherapi.com/) and update your `config.h`:
@@ -158,7 +158,7 @@ The system uses two LEDs to indicate operational status:
 ### Upload Process
 
 1. Connect your NodeMCU to your computer
-2. Select the correct board: `Tools > Board > ESP8266 Boards > NodeMCU 1.0`
+2. Select the correct board: `Tools > Board > ESP32 Boards > ESP32 Dev Module or DOIT ESP32 DEVKIT V1`
 3. Select the correct port: `Tools > Port > [Your COM Port]`
 4. Upload the code: `Sketch > Upload`
 
@@ -335,7 +335,7 @@ You **must** modify these values in your `config.h` file based on your specific 
 
 ```cpp
 // MQ-135 Calibration Configuration
-#define MQ135_CLEAN_AIR_VALUE 200  // Your baseline reading in clean air
+#define MQ135_CLEAN_AIR_VALUE 900 // Your baseline reading in clean air
 #define MQ135_RL_VALUE 1.0        // Load resistance (1kΩ in my case))
 #define MQ135_RO_CLEAN_AIR_FACTOR 3.6  // From datasheet for 100ppm CO2
 #define MQ135_CALIBRATION_SAMPLE_TIMES 50    // Number of samples for calibration
@@ -383,7 +383,7 @@ You **must** modify these values in your `config.h` file based on your specific 
 
 The sensor provides multiple air quality metrics:
 
-- **Raw Value**: Direct analog reading (0-1024)
+- **Raw Value**: Direct analog reading (0-4095)
 - **Resistance**: Calculated sensor resistance in kΩ
 - **PPM**: Gas concentration in parts per million (CO2 equivalent)
 - **AQI**: Air Quality Index (simplified scale 0-500)
@@ -420,7 +420,7 @@ This implementation provides a **simplified air quality estimation**:
 **WiFi Connection Problems:**
 
 - Check SSID and password in `config.h`
-- Verify network is 2.4GHz (ESP8266 doesn't support 5GHz)
+- Verify network is 2.4GHz (ESP32 doesn't support 5GHz)
 - Check LED status patterns
 
 **Sensor Reading Issues:**
@@ -437,7 +437,7 @@ This implementation provides a **simplified air quality estimation**:
 
 ### Serial Monitor Debug
 
-Enable detailed debugging by monitoring serial output at 9600 baud rate.
+Enable detailed debugging by monitoring serial output at 115200 baud rate.
 
 ## 🤝 Contributing
 
@@ -461,7 +461,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - Arduino community for extensive documentation
 - Adafruit for excellent sensor libraries
-- ESP8266 community for board support and examples
+- ESP32 community for board support and examples
 - Contributors to the open-source libraries used in this project
 
 ---

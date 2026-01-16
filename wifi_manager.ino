@@ -3,7 +3,7 @@
 // =============================================================================
 #include "wifi_manager.h"
 
-void WiFiManager::begin() {
+void MyWiFiManager::begin() {
   Serial.println("Initializing WiFi...");
   
   configureStaticIP();
@@ -13,7 +13,7 @@ void WiFiManager::begin() {
   printStatus();
 }
 
-void WiFiManager::configureStaticIP() {
+void MyWiFiManager::configureStaticIP() {
   if (!WiFi.config(STATIC_IP, GATEWAY_IP, SUBNET_MASK, PRIMARY_DNS, SECONDARY_DNS)) {
     Serial.println("ERROR: Failed to configure static IP");
   } else {
@@ -21,39 +21,46 @@ void WiFiManager::configureStaticIP() {
   }
 }
 
-void WiFiManager::connectToWiFi() {
+void MyWiFiManager::connectToWiFi() {
+  WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   Serial.print("Connecting to WiFi");
   
-  while (WiFi.status() != WL_CONNECTED) {
+  unsigned long startAttempt = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - startAttempt < 15000) {
     delay(500);
     Serial.print(".");
   }
-  
+
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("\nWiFi connection FAILED");
+    return;
+  }
+
   Serial.println("\nWiFi connected successfully!");
 }
 
-bool WiFiManager::isConnected() {
+bool MyWiFiManager::isConnected() {
   return WiFi.status() == WL_CONNECTED;
 }
 
-String WiFiManager::getIP() {
+String MyWiFiManager::getIP() {
   return WiFi.localIP().toString();
 }
 
-String WiFiManager::getSSID() {
+String MyWiFiManager::getSSID() {
   return WiFi.SSID();
 }
 
-int WiFiManager::getRSSI() {
+int MyWiFiManager::getRSSI() {
   return WiFi.RSSI();
 }
 
-String WiFiManager::getMacAddress() {
+String MyWiFiManager::getMacAddress() {
   return WiFi.macAddress();
 }
 
-void WiFiManager::printStatus() {
+void MyWiFiManager::printStatus() {
   Serial.println("=== WiFi Status ===");
   Serial.println("SSID: " + getSSID());
   Serial.println("IP Address: " + getIP());

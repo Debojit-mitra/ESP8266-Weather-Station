@@ -4,8 +4,8 @@
 #ifndef WEATHER_MANAGER_H
 #define WEATHER_MANAGER_H
 
-#include <ESP8266WiFi.h>
-#include <ESP8266HTTPClient.h>
+#include <WiFi.h>
+#include <HTTPClient.h>
 #include <WiFiClient.h>
 #include <ArduinoJson.h>
 #include "config.h"

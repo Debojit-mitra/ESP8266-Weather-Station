@@ -54,7 +54,7 @@
 // MQ-135 Calibration Configuration
 // IMPORTANT: These values MUST be calibrated for your specific sensor!
 // See README.md for detailed calibration instructions
-#define MQ135_CLEAN_AIR_VALUE 200  // Your baseline reading in clean air (CUSTOMIZE THIS!)
+#define MQ135_CLEAN_AIR_VALUE 900 // Your baseline reading in clean air (CUSTOMIZE THIS!)
 #define MQ135_RL_VALUE 1.0        // Load resistance (1kΩ in my case)
 #define MQ135_RO_CLEAN_AIR_FACTOR 3.6  // From datasheet for 100ppm CO2
 #define MQ135_CALIBRATION_SAMPLE_TIMES 50    // Number of samples for calibration

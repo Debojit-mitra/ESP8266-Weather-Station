@@ -7,22 +7,27 @@
 #include "weather_manager.h"
 #include "web_server.h"
 #include "system_status.h"
+#include "safety_manager.h"
 
 // Global instances
-WiFiManager wifiManager;
+MyWiFiManager wifiManager;
 SensorManager sensorManager;
 WeatherManager weatherManager;
 WebServerManager webServer;
+SafetyManager safetyManager;
 
 void setup() {
-  Serial.begin(9600);
+  Serial.begin(115200);
   Serial.println("Starting Weather Station...");
+
+  // Initialize safety manager
+  safetyManager.begin();
   
   // Initialize WiFi
   wifiManager.begin();
   
   // Initialize sensors
-  sensorManager.begin();
+  sensorManager.begin(&safetyManager);
   
   // Initialize weather manager
   weatherManager.begin();
@@ -39,4 +44,7 @@ void loop() {
   
   // Handle web server requests
   webServer.handleClient();
+
+  // Update safety checks
+  safetyManager.update();
 }

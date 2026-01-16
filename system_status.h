@@ -4,7 +4,7 @@
 #ifndef SYSTEM_STATUS_H
 #define SYSTEM_STATUS_H
 
-#include <ESP8266WiFi.h>
+#include <WiFi.h>
 #include "config.h"
 
 // System Status Definitions

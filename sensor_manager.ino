@@ -24,21 +24,38 @@ SensorManager::SensorManager() : dht(DHT_PIN, DHT_TYPE), lastReadTime(0) {
   mq135_ro = 0;
 }
 
-void SensorManager::begin() {
-  Serial.println("Initializing sensors...");
+void SensorManager::begin(SafetyManager* safety) {
+  safetyManager = safety;
   
+  Serial.println("Initializing sensors...");
+
+  // Initialize system status / LEDs
   statusManager.begin();
+
+  // -------- ESP32 ADC SETUP (CRITICAL) --------
+  analogReadResolution(12);  // ESP32 ADC: 0–4095
+  analogSetPinAttenuation(AIR_QUALITY_PIN, ADC_11db); // 0–3.3V range
+
+  // -------- Initialize Sensors --------
   initializeDHT();
   initializeBMP();
-  
-  // Calibrate MQ-135 using your baseline
-  Serial.println("Calibrating MQ-135 with baseline...");
-  mq135_ro = getMQ135Resistance(MQ135_CLEAN_AIR_VALUE) / MQ135_RO_CLEAN_AIR_FACTOR;
-  Serial.println("MQ-135 R0 (clean air resistance): " + String(mq135_ro));
-  
-  // Initial sensor reading
+
+  // -------- MQ-135 Calibration --------
+  Serial.println("Calibrating MQ-135 with clean air baseline...");
+
+  delay(2000); // Short stabilization delay (heater already powered)
+
+  int baselineReading = analogRead(AIR_QUALITY_PIN);
+  Serial.println("MQ-135 baseline raw reading: " + String(baselineReading));
+
+  mq135_ro = getMQ135Resistance(baselineReading) / MQ135_RO_CLEAN_AIR_FACTOR;
+
+  Serial.println("MQ-135 R0 (clean air resistance): " + String(mq135_ro, 2) + " kΩ");
+
+  // -------- Initial Sensor Read --------
+  lastReadTime = 0;
   update();
-  
+
   Serial.println("Sensors initialized successfully!");
 }
 
@@ -127,7 +144,7 @@ void SensorManager::readAirQuality() {
     float ratio = (mq135_ro > 0) ? resistance / mq135_ro : 0;
     Serial.println("MQ-135 Debug:");
     Serial.println("  Raw: " + String(reading));
-    Serial.println("  Voltage: " + String((reading / 1024.0) * 3.3, 2) + "V");
+    Serial.println("  Voltage: " + String((reading / 4095.0) * 3.3, 2) + "V");
     Serial.println("  Resistance: " + String(resistance, 1) + " kΩ");
     Serial.println("  R0 (baseline): " + String(mq135_ro, 1) + " kΩ");
     Serial.println("  Ratio (Rs/R0): " + String(ratio, 2));
@@ -215,7 +232,7 @@ float SensorManager::getMQ135Resistance(int analogValue) {
   // Convert analog reading to resistance
   // Formula: Rs = ((Vc * RL) / Vout) - RL
   // Where: Vc = 3.3V, RL = load resistance, Vout = analog voltage
-  float voltage = (analogValue / 1024.0) * 3.3; // Convert to voltage
+  float voltage = (analogValue / 4095.0) * 3.3; // Convert to voltage
   if (voltage == 0) voltage = 0.001; // Prevent division by zero
   
   float resistance = ((3.3 * MQ135_RL_VALUE) / voltage) - MQ135_RL_VALUE;

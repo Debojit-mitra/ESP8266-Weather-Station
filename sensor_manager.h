@@ -9,6 +9,7 @@
 #include "DHT.h"
 #include "config.h"
 #include "system_status.h"
+#include "safety_manager.h"
 
 struct SensorData {
   float temp_dht; // dht22
@@ -30,7 +31,7 @@ struct SensorData {
 class SensorManager {
 public:
   SensorManager();  // Declare constructor
-  void begin();
+  void begin(SafetyManager* safety);
   void update();
   SensorData getData();
   SystemStatus getSystemStatus();
@@ -42,6 +43,7 @@ private:
   SensorData currentData;
   unsigned long lastReadTime;
   SystemStatusManager statusManager;
+  SafetyManager* safetyManager;
   
   void initializeDHT();
   void initializeBMP();

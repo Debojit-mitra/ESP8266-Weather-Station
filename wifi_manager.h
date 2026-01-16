@@ -4,10 +4,10 @@
 #ifndef WIFI_MANAGER_H
 #define WIFI_MANAGER_H
 
-#include <ESP8266WiFi.h>
+#include <WiFi.h>
 #include "config.h"
 
-class WiFiManager {
+class MyWiFiManager {
 public:
   void begin();
   bool isConnected();

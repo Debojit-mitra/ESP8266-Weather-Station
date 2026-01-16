@@ -4,7 +4,7 @@
 #ifndef WEB_SERVER_H
 #define WEB_SERVER_H
 
-#include <ESP8266WebServer.h>
+#include <WebServer.h>
 #include <ArduinoJson.h>
 #include "sensor_manager.h"
 #include "weather_manager.h"
@@ -17,7 +17,7 @@ public:
   void handleClient();
   
 private:
-  ESP8266WebServer server;
+  WebServer server;
   SensorManager* sensorManager;
   WeatherManager* weatherManager;
   
